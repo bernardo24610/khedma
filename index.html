@@ -41,7 +41,8 @@ input[type=text],input[type=tel],input[type=password],input[type=search],textare
 label.f{display:block;margin-top:8px;font-size:.92rem;font-weight:600}
 dialog{border:0;border-radius:16px;padding:18px;width:min(520px,94vw);max-height:90vh;background:var(--card);color:var(--ink)}
 dialog::backdrop{background:#000a}
-.checks{max-height:200px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px;background:#fff}
+.checks{max-height:40vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px;background:#fff}
+.checks input{flex:none}
 .checks label{display:flex;gap:8px;align-items:center;padding:3px}
 #toasts{position:fixed;bottom:14px;inset-inline:14px;z-index:20;display:flex;flex-direction:column;gap:8px;align-items:center}
 .toast{background:var(--gold);color:var(--sky);font-weight:700;padding:12px 18px;border-radius:14px;box-shadow:0 6px 20px #0006;max-width:520px}
@@ -57,6 +58,61 @@ nav button{font-size:.9rem}
 @keyframes pop{from{transform:scale(.5);opacity:0}}
 @keyframes glow{from{box-shadow:0 0 10px #ffd75e}to{box-shadow:0 0 45px #ffd75e}}
 @media (prefers-reduced-motion:reduce){#alert .box{animation:none}}
+</style>
+<style id="fx">
+:root{--pink:#ff4f8b;--cyan:#2ee6d6;--violet:#8b5cf6}
+body{background:linear-gradient(135deg,#070b2b,#2a1463 35%,#0d3b7a 70%,#0a1f4d);background-size:300% 300%;background-attachment:fixed;animation:sky 18s ease infinite alternate}
+@keyframes sky{to{background-position:100% 100%}}
+.aurora{position:fixed;width:70vmax;height:70vmax;border-radius:50%;pointer-events:none;z-index:0;opacity:.35;animation:float 14s ease-in-out infinite alternate}
+.aurora.a{top:-30vmax;right:-30vmax;background:radial-gradient(circle,var(--pink),transparent 65%)}
+.aurora.b{bottom:-35vmax;left:-30vmax;background:radial-gradient(circle,var(--cyan),transparent 65%);animation-delay:-7s}
+@keyframes float{to{transform:translate(8vmax,6vmax) scale(1.15)}}
+#stars circle{animation:twinkle 2.6s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.05}}
+.shoot{position:fixed;top:8%;right:-120px;width:110px;height:2px;background:linear-gradient(90deg,#fff,transparent);z-index:0;pointer-events:none;animation:shoot 7s linear infinite}
+@keyframes shoot{0%{transform:translate(0,0) rotate(-22deg);opacity:1}18%,100%{transform:translate(-120vw,48vw) rotate(-22deg);opacity:0}}
+header{perspective:700px}
+header svg{width:170px;height:170px;border-radius:50%;animation:spin3d 6s ease-in-out infinite;filter:drop-shadow(0 0 18px #ffd75e) drop-shadow(0 12px 14px #0008)}
+@keyframes spin3d{0%,100%{transform:rotateY(-28deg) rotateX(8deg) translateY(0)}50%{transform:rotateY(28deg) rotateX(-6deg) translateY(-10px)}}
+header h1{font-size:2.3rem;font-weight:900;background:linear-gradient(90deg,#ffe08a,var(--pink),var(--cyan),#ffe08a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
+@keyframes shine{to{background-position:-300% 0}}
+.count{display:inline-block;margin-top:10px;padding:6px 18px;border-radius:30px;background:linear-gradient(90deg,var(--pink),var(--violet));color:#fff;font-weight:800;box-shadow:0 0 18px #ff4f8b99;animation:beat 1.8s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(1.07)}}
+nav{background:#0b1442e0;border-radius:18px;padding:8px}
+nav button{font-weight:700;transition:transform .2s,background .2s}
+nav button:active{transform:scale(.92)}
+nav button.on{background:linear-gradient(135deg,#ffd75e,#ff8a3d 55%,var(--pink));border-color:transparent;color:#14103a;box-shadow:0 6px 18px #ff8a3d88;transform:translateY(-2px)}
+.card{position:relative;overflow:hidden;background:linear-gradient(160deg,#fff,#fdf3ff);border-radius:22px;box-shadow:0 14px 30px #0006,inset 0 0 0 1px #fff;transition:transform .2s ease-out;--c1:var(--pink);--c2:var(--violet)}
+.card::before{content:"";position:absolute;inset:0 0 auto;height:6px;background:linear-gradient(90deg,var(--c1),var(--c2),var(--c1));background-size:200% 100%;animation:shine 4s linear infinite}
+#view .card:nth-child(3n){--c1:var(--cyan);--c2:#3b82f6}
+#view .card:nth-child(3n+1){--c1:#ffb020;--c2:var(--pink)}
+.card h2,.card h3 span{display:inline-block;background:linear-gradient(transparent 62%,#ffe45c 62% 92%,transparent 92%);padding:0 6px;font-weight:900}
+.card h3 span{color:#5b21b6}
+.card h3 .badge{display:inline-block}
+ol li::marker{color:var(--pink);font-weight:900}
+.house{border-width:2px;border-color:#e9d5ff;border-radius:16px;box-shadow:0 5px 0 #e9d5ff}
+.house.done{border-color:#22c55e;box-shadow:0 5px 0 #86efac}
+.badge{background:linear-gradient(90deg,#16a34a,#14b8a6)}
+button.b{font-weight:700;box-shadow:0 4px 0 #0004;transition:transform .1s,box-shadow .1s,filter .2s;background:linear-gradient(135deg,var(--violet),#3b82f6)}
+button.b:hover{filter:brightness(1.1)}
+button.b:active{transform:translateY(4px);box-shadow:0 0 0 #0004}
+button.b.gold{background:linear-gradient(135deg,#ffe45c,#ffa62b);color:#2a1463}
+button.b.green{background:linear-gradient(135deg,#22c55e,#0d9488)}
+button.b.red{background:linear-gradient(135deg,var(--pink),#c81e4a)}
+button.b.light{background:#efe9ff;color:#2a1463}
+tr{transition:background .3s}
+tr.p{background:linear-gradient(90deg,#d9fbe8,#e0fbfb)}
+tr.p td:nth-child(2){font-weight:800;color:#0f766e}
+input[type=checkbox]:checked{animation:pop2 .35s ease-out}
+@keyframes pop2{50%{transform:scale(1.55) rotate(12deg)}}
+#view.enter .card{animation:rise .6s cubic-bezier(.2,.9,.3,1.3) both}
+#view.enter .card:nth-child(2){animation-delay:.08s}
+#view.enter .card:nth-child(3){animation-delay:.16s}
+#view.enter .card:nth-child(n+4){animation-delay:.24s}
+@keyframes rise{from{opacity:0;transform:perspective(800px) rotateX(-35deg) translateY(40px)}}
+.confetti{position:fixed;top:-20px;z-index:60;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate3d(1,1,.4,900deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.shoot,.confetti{display:none}}
 </style>
 </head>
 <body>
@@ -293,20 +349,28 @@ function modal(title,body,onSave){
   d.showModal();
 }
 const field=(label,name,v,type='text',extra='')=>`<label class="f">${label}<input type="${type}" name="${name}" value="${esc(v)}" ${extra}></label>`;
+/* أي ولد متكتب في جروب (دار أو بيوت) مبيظهرش في أي جروب تاني */
+function takenElsewhere(path){
+  const taken=new Map();
+  const add=(p,label,g)=>{if(p!==path)(g.kids||[]).forEach(n=>taken.set(norm(n),label))};
+  nursingGroups().forEach(({id,x,l})=>add('nursing/'+id,'دار المسنين Group '+l,x));
+  for(let i=1;i<=8;i++)add('visits/g'+i,'زيارة البيوت جروب '+i,data.visits?.['g'+i]||{});
+  return taken;
+}
 function teamForm(path,x,count){
-  const mine=x.kids||[];
-  const used=new Set();
-  vals(data[path.split('/')[0]]).forEach(([id,g])=>{if(id!==path.split('/')[1])(g.kids||[]).forEach(n=>used.add(norm(n)))});
-  const names=kidList().map(k=>k[1]).filter(n=>!used.has(norm(n)));
-  const known=new Set(names.map(norm));
+  const mine=x.kids||[], mineSet=new Set(mine.map(norm)), taken=takenElsewhere(path);
+  const all=kidList().map(k=>k[1]), known=new Set(all.map(norm));
+  const names=[...all.filter(n=>mineSet.has(norm(n))||!taken.has(norm(n))), ...mine.filter(n=>!known.has(norm(n)))];
   const body=field('الخادم الأول','k1',x.khodam?.[0]||'','text','required')+field('الخادم التاني','k2',x.khodam?.[1]||'')
-   +(names.length?`<label class="f">اختار المخدومين من أسماء الحضور</label><div class="checks">${names.map(n=>`<label><input type="checkbox" name="pick" value="${esc(n)}" ${mine.some(m=>norm(m)===norm(n))?'checked':''}>${esc(n)}</label>`).join('')}</div>`:'')
-   +`<label class="f">أسماء تانية (اسم في كل سطر)<textarea name="more" rows="4">${esc(mine.filter(n=>!known.has(norm(n))).join('\n'))}</textarea></label>`;
-  modal(count,body,f=>{
-    const all=[...f.getAll('pick'),...lines(f.get('more'))];
-    const obj={...x,khodam:[f.get('k1').trim(),f.get('k2').trim()].filter(Boolean),kids:[...new Map(all.map(n=>[norm(n),n])).values()]};
-    return store.set(path,obj);
-  });
+   +`<label class="f">المخدومين (علّم ✔ على الأسماء) <span class="badge" id="picked"></span></label>`
+   +(all.length||names.length?`<input type="search" id="pickSearch" placeholder="دوّر على اسم..."><div class="checks">${names.map(n=>`<label><input type="checkbox" name="pick" value="${esc(n)}" ${mineSet.has(norm(n))?'checked':''}><span>${esc(n)}${taken.has(norm(n))?` <small style="color:var(--red)">(متكتب كمان في ${taken.get(norm(n))})</small>`:''}</span></label>`).join('')||'<p class="muted">كل الأسماء اتوزعت على جروبات تانية.</p>'}</div>`
+     :'<p class="banner">لسه مفيش أسماء في قسم «الحضور». ضيفها هناك الأول وهتظهر هنا.</p>');
+  modal(count,body,f=>store.set(path,{...x,khodam:[f.get('k1').trim(),f.get('k2').trim()].filter(Boolean),kids:f.getAll('pick')}));
+  const d=$('#dlg'), tally=()=>$('#picked').textContent=d.querySelectorAll('[name=pick]:checked').length+' مختار';
+  tally(); d.querySelector('.checks')?.addEventListener('change',tally);
+  const se=$('#pickSearch');
+  if(se){se.oninput=()=>d.querySelectorAll('.checks label').forEach(l=>l.hidden=!norm(l.textContent).includes(norm(se.value)));
+    se.onkeydown=e=>{if(e.key==='Enter')e.preventDefault()}}
 }
 function addNames(names){
   const key=cur().names;
@@ -389,6 +453,39 @@ const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('scri
     catch(b){$('#loginErr').textContent=b.code==='auth/network-request-failed'?'مفيش نت':b.code==='auth/too-many-requests'?'محاولات كتير، استنى شوية':'كلمة السر غلط'}
     $('#pass').value=''};
   $('#logout').onclick=()=>auth.signOut();
+})();
+</script>
+<script>
+/* المؤثرات البصرية */
+(()=>{
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  ['aurora a','aurora b','shoot'].forEach(c=>{const d=document.createElement('div');d.className=c;d.setAttribute('aria-hidden','true');document.body.prepend(d)});
+  document.querySelectorAll('#stars circle').forEach(c=>c.style.animationDelay=(-Math.random()*5)+'s');
+  /* العد التنازلي لعيد الميلاد ٧ يناير */
+  const t=new Date(); const today=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+  let feast=new Date(t.getFullYear(),0,7); if(today>feast) feast=new Date(t.getFullYear()+1,0,7);
+  const days=Math.round((feast-today)/864e5);
+  if(days<=45){const c=document.createElement('div');c.className='count';
+    c.textContent=days===0?'🎄 كل سنة وإنتم طيبين! 🎄':`🎄 فاضل ${days.toLocaleString('ar-EG')} ${days>=3&&days<=10?'أيام':'يوم'} على عيد الميلاد`;
+    document.querySelector('header').append(c)}
+  const view=document.getElementById('view'); let timer;
+  const enter=()=>{if(!view.children.length)return;view.classList.add('enter');clearTimeout(timer);timer=setTimeout(()=>view.classList.remove('enter'),900)};
+  document.querySelector('nav').addEventListener('click',e=>{if(e.target.dataset.t)enter()});
+  const first=new MutationObserver(()=>{enter();first.disconnect()});first.observe(view,{childList:true});
+  function party(){if(still)return;const em=['⭐','✨','🎉','🎄','🌟','🎊'];
+    for(let i=0;i<36;i++){const s=document.createElement('span');s.className='confetti';s.textContent=em[i%em.length];
+      s.style.left=Math.random()*100+'vw';s.style.fontSize=14+Math.random()*20+'px';s.style.animationDuration=2+Math.random()*2+'s';s.style.animationDelay=Math.random()*.6+'s';
+      document.body.append(s);setTimeout(()=>s.remove(),5000)}}
+  view.addEventListener('click',e=>{if(e.target.closest('[data-act=done]'))party()},true);
+  new MutationObserver(()=>{if(!document.getElementById('alert').hidden)party()}).observe(document.getElementById('alert'),{attributes:true,attributeFilter:['hidden']});
+  /* ميل 3D للكروت مع الماوس */
+  if(!still&&matchMedia('(hover:hover)').matches){
+    let last;const reset=()=>{if(last)last.style.transform='';last=null};
+    view.addEventListener('pointermove',e=>{const c=e.target.closest('.card');if(c!==last)reset();
+      if(!c||c.querySelector('table')||c.offsetHeight>500)return;const r=c.getBoundingClientRect();
+      c.style.transform=`perspective(900px) rotateY(${((e.clientX-r.left)/r.width-.5)*6}deg) rotateX(${-((e.clientY-r.top)/r.height-.5)*6}deg)`;last=c});
+    view.addEventListener('pointerleave',reset);
+  }
 })();
 </script>
 </body>
