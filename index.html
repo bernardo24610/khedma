@@ -324,18 +324,22 @@ function viewVisits(){
   return h;
 }
 const LISTS={attend:{names:'kids',marks:'present',title:'✅ حضور الخدمة',hint:'علّم على اللي حضر علشان يطلع معانا الخروجة'},
-             trip:{names:'tripKids',marks:'trip',title:'🚌 حضور الخروجة',hint:'علّم على اللي ركب / حضر الخروجة'}};
+             trip:{names:'tripKids',marks:'trip',title:'🚌 حضور الخروجة',hint:'اللي حضر الخدمة بيتعلم هنا تلقائي، وتقدر تغير بإيدك'}};
 const cur=()=>LISTS[tab]||LISTS.attend;
 const listOf=key=>vals(data[key]).sort((a,b)=>a[0].localeCompare(b[0]));
 const kidList=()=>listOf('kids');
+/* الخروجة مربوطة بالخدمة بالاسم: اللي حضر الخدمة بيتعلم تلقائي، وممكن تغيره بإيدك */
+const attended=name=>listOf('kids').some(([id,n])=>norm(n)===norm(name)&&data.present?.[id]);
+const isMarked=(L,id,n)=>L.marks==='trip'?(data.trip?.[id]??attended(n)):!!data.present?.[id];
+const absent=()=>listOf('tripKids').filter(([,n])=>!attended(n)).length;
 function rows(){
   const L=cur();
   return listOf(L.names).map(([id,n],i)=>({id,n,i})).filter(k=>norm(k.n).includes(norm(q))).map(({id,n,i})=>{
-    const p=!!data[L.marks]?.[id];
-    return `<tr class="${p?'p':''}"><td>${i+1}</td><td>${esc(n)}</td><td><input type="checkbox" data-kid="${id}" ${p?'checked':''} aria-label="حضر ${esc(n)}"></td>
+    const p=isMarked(L,id,n), miss=L.marks==='trip'&&!attended(n);
+    return `<tr class="${p?'p':''}"><td>${i+1}</td><td>${esc(n)}${miss?'<br><small style="color:var(--red);font-weight:700">❌ محضرش الخدمة</small>':''}</td><td><input type="checkbox" data-kid="${id}" ${p?'checked':''} aria-label="حضر ${esc(n)}"></td>
     ${adm(`<td><button class="b light" data-act="kid" data-id="${id}" aria-label="تعديل">✏️</button></td>`)}</tr>`}).join('');
 }
-function counter(){const L=cur(),k=listOf(L.names);return `حضر ${k.filter(([id])=>data[L.marks]?.[id]).length} من ${k.length}`}
+function counter(){const L=cur(),k=listOf(L.names);return `حضر ${k.filter(([id,n])=>isMarked(L,id,n)).length} من ${k.length}`+(L.marks==='trip'?` — محضروش الخدمة: ${absent()}`:'')}
 function viewAttend(){
   const L=cur();
   return `<div class="card"><h2>${L.title}</h2><p class="muted">${L.hint}</p>
@@ -443,11 +447,16 @@ const acts={
   import:()=>{const i=$('#file');i.onchange=async()=>{try{const j=JSON.parse(await i.files[0].text());const n=Object.values(j.kids);await addNames(n)}catch(e){toast('الملف مش مظبوط، اختار names.json')}};i.click()},
   reset:()=>{if(confirm('تمسح كل العلامات في القسم ده؟'))store.set(cur().marks,null)},
   newday:async()=>{if(confirm('تمسح كل علامات "خلصنا" والأخبار؟')){await store.set('done',null);await store.set('events',null)}},
-  copy:async()=>{const L=cur(),t=listOf(L.names).filter(([id])=>data[L.marks]?.[id]).map(([,n],i)=>`${i+1}- ${n}`).join('\n');
+  copy:async()=>{const L=cur(),t=listOf(L.names).filter(([id,n])=>isMarked(L,id,n)).map(([,n],i)=>`${i+1}- ${n}`).join('\n');
     if(!t)return toast('لسه محدش متعلم عليه');try{await navigator.clipboard.writeText(t);toast('اتنسخت ✓')}catch(e){modal('أسماء الحاضرين',`<textarea rows="10">${esc(t)}</textarea>`,()=>{})}}
 };
 $('#view').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)acts[b.dataset.act](b.dataset)});
-$('#view').addEventListener('change',e=>{const id=e.target.dataset.kid;if(id)store.set(cur().marks+'/'+id,e.target.checked||null)});
+$('#view').addEventListener('change',e=>{const id=e.target.dataset.kid;if(!id)return;
+  if(cur().marks==='trip')return store.set('trip/'+id,e.target.checked);
+  store.set('present/'+id,e.target.checked||null);
+  const name=norm(data.kids[id]);
+  listOf('tripKids').forEach(([t,n])=>{if(norm(n)===name&&data.trip?.[t]!==undefined)store.set('trip/'+t,null)});
+});
 $('#view').addEventListener('input',e=>{if(e.target.id==='search'){q=e.target.value;$('#tbody').innerHTML=rows()}});
 document.querySelector('nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;tab=t;q='';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===e.target));render()};
 
