@@ -113,6 +113,22 @@ input[type=checkbox]:checked{animation:pop2 .35s ease-out}
 .confetti{position:fixed;top:-20px;z-index:60;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate3d(1,1,.4,900deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.shoot,.confetti{display:none}}
+nav{flex-wrap:wrap}
+nav button{flex:1 1 30%}
+.leads{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.lead{display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px;border-radius:18px;background:linear-gradient(135deg,#5b21b6,#c0267a);color:#fff;box-shadow:0 5px 0 #0003}
+.lead span{font-size:2.2rem}.lead small{opacity:.9}.lead b{font-size:1.15rem;color:#ffe45c}
+.timeline{list-style:none;padding:0;margin:14px 0 0;position:relative}
+.timeline::before{content:"";position:absolute;top:0;bottom:0;right:21px;width:5px;border-radius:5px;background:linear-gradient(var(--pink),#ffb020,var(--cyan),var(--violet))}
+.timeline li{position:relative;display:flex;gap:12px;margin-bottom:14px}
+.dot{position:relative;flex:none;width:47px;height:47px;border-radius:50%;background:#fff;border:3px solid var(--violet);display:grid;place-items:center;font-size:1.4rem;box-shadow:0 0 12px #8b5cf688}
+.ev{flex:1;min-width:0;border-radius:16px;padding:10px 12px;background:#fff;border:2px solid #eadcff;box-shadow:0 5px 0 #eadcff}
+.timeline li:nth-child(3n+1) .ev{background:#fff4f8}.timeline li:nth-child(3n+2) .ev{background:#fffaea}.timeline li:nth-child(3n) .ev{background:#edfcfb}
+.ev>b{display:block;font-size:1.2rem;color:#2a1463;margin-top:4px}
+.ev p{margin:6px 0 0;font-size:.95rem}
+.time{display:inline-block;background:#2a1463;color:#ffe45c;border-radius:20px;padding:1px 10px;margin-inline-end:6px;font-weight:700;font-size:.85rem}
+#view.enter .timeline li{animation:slide .5s ease-out both;animation-delay:calc(var(--i)*.08s)}
+@keyframes slide{from{opacity:0;transform:translateX(-40px)}}
 </style>
 </head>
 <body>
@@ -150,6 +166,7 @@ input[type=checkbox]:checked{animation:pop2 .35s ease-out}
 <div id="app" hidden>
   <div id="demo" class="banner" hidden>وضع التجربة: اللي بتضيفه محفوظ على الجهاز ده بس. بعد ربط Firebase هيظهر لكل الخدام.</div>
   <nav>
+    <button data-t="day">🗓️ جدول اليوم</button>
     <button data-t="nursing" class="on">دار المسنين</button>
     <button data-t="visits">زيارة البيوت</button>
     <button data-t="attend">الحضور</button>
@@ -328,6 +345,27 @@ function viewAttend(){
   <input type="file" id="file" accept=".json" hidden></div>
   <div class="card"><table><thead><tr><th>#</th><th>الاسم</th><th>حضر</th>${adm('<th></th>')}</tr></thead><tbody id="tbody">${rows()}</tbody></table></div>`;
 }
+const LEADS=[['👑','المسؤول عن اليوم','أستاذ مايكل جورج'],['💰','المسؤول عن الدفع','أستاذ مينا عماد'],['⏰','المسؤول عن الوقت','أستاذ انطونيوس مدحت']];
+/* [إيموجي، الفقرة، من، إلى، الملاحظات] */
+const PLAN=[
+ ['🤝','التجمع','8:15 ص','8:30 ص',['📍 في البلكون']],
+ ['🙏','الصلاة','8:30 ص','9:00 ص',['🎵 ترنيمة «ربنا ربنا» – أستاذ مايكل هاني','🕯️ صلاة باكر – أستاذ مينا جورج']],
+ ['🍪','قرقوشة','9:00 ص','9:15 ص',['🎤 المتكلم: أستاذ جورج صموئيل']],
+ ['📦','تقسيم الطلبات والتحرك للدار والبيوت','9:15 ص','10:00 ص',[]],
+ ['🏠','زيارة البيوت وزيارة الدار','','',['🕊️ زيارة الدار: ٤٠ دقيقة بالكتير','🚶 زيارة البيوت: ١٥ دقيقة لكل بيت، يبقى في حدود ٤٠ دقيقة للمرواح والقعاد']],
+ ['🚌','التحرك للأتوبيس','10:50 ص','',['📍 التجمع: مستشفى القبطي','👥 الخدام اللي مش جايين الخروجة يوصلوا الولاد لهناك ويسيبوهم في الأتوبيس']],
+ ['📍','الوصول للمكان','','11:50 ص',['⚠️ لازم نكون هناك قبل 12']],
+ ['⚽','اللعب','12:00 ظ','1:00 ظ',['➕ ممكن نزود ٢٠ دقيقة مع ركوب ونزول الأتوبيس واللبس والتصوير']],
+ ['🚶','التحرك للأكل','1:25 ظ','1:50 ظ',[]],
+ ['🍽️','الأكل','1:50 ظ','2:40 ظ',[]],
+ ['🏁','الرجوع','2:50 ظ','3:30 ظ',['🙏 مزودين حوالي ٢٠ دقيقة، يعني بإذن ربنا قبل ٣ ونص كمان']]
+];
+const pill=(t,label)=>t?`<span class="time">${label} <bdi>${t}</bdi></span>`:'';
+function viewDay(){
+  return `<div class="card"><h2>⭐ المسؤولين النهارده</h2><div class="leads">${LEADS.map(([e,r,n])=>`<div class="lead"><span>${e}</span><small>${r}</small><b>${n}</b></div>`).join('')}</div></div>
+  <div class="card"><h2>🗓️ جدول اليوم</h2><ol class="timeline">${PLAN.map(([e,name,from,to,notes],i)=>`<li style="--i:${i}"><span class="dot">${e}</span><div class="ev">
+   <div>${pill(from,from&&to?'من':'الساعة')}${pill(to,from?'إلى':'الساعة')}</div><b>${name}</b>${notes.map(n=>`<p>${n}</p>`).join('')}</div></li>`).join('')}</ol></div>`;
+}
 function viewNews(){
   const e=vals(data.events).sort((a,b)=>b[1].ts-a[1].ts);
   return `<div class="card"><h2>📣 آخر الأخبار</h2>${e.map(([,x])=>`<p>✨ ${esc(x.text)} <span class="muted">${esc(x.at)}</span></p>`).join('')||'<p class="muted">لسه مفيش أخبار</p>'}
@@ -335,7 +373,7 @@ function viewNews(){
 }
 function render(){
   const focus=document.activeElement?.id==='search';
-  $('#view').innerHTML={nursing:viewNursing,visits:viewVisits,attend:viewAttend,trip:viewAttend,news:viewNews}[tab]();
+  $('#view').innerHTML={nursing:viewNursing,visits:viewVisits,attend:viewAttend,trip:viewAttend,news:viewNews,day:viewDay}[tab]();
   if(focus){const s=$('#search');s.focus();s.setSelectionRange(q.length,q.length)}
 }
 
